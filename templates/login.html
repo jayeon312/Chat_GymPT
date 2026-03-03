@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Runner's Journey</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#2bee7c",
+                        "background-light": "#f6f8f7",
+                        "background-dark": "#102218",
+                    },
+                    fontFamily: { display: ["Lexend", "sans-serif"] },
+                    borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+                },
+            },
+        };
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings:
+                "FILL" 0,
+                "wght" 400,
+                "GRAD" 0,
+                "opsz" 24;
+        }
+    </style>
+</head>
+<body class="font-display">
+     <div
+        class="relative flex min-h-screen w-full flex-col bg-background-light dark:bg-background-dark group/design-root overflow-x-hidden bg-cover bg-center bg-no-repeat bg-fixed"
+        data-alt="A scenic running trail through a forest at sunrise, with light filtering through the trees."
+         style='background-image: linear-gradient(rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.5) 100%), url("/static/img/login-bg.jpg");'
+    >
+        <div class="layout-container flex h-full min-h-screen grow flex-col">
+            <div class="flex flex-1 items-center justify-center p-4 py-5 sm:p-6 md:p-8">
+                <div class="flex w-full sm:max-w-sm md:max-w-md lg:max-w-lg flex-col items-center gap-6 rounded-xl bg-background-light/90 dark:bg-background-dark/90 p-6 shadow-2xl backdrop-blur-sm sm:p-8">
+                    <div class="flex flex-col items-center gap-2 text-center">
+                        <div class="flex items-center justify-center gap-2">
+                            <span class="material-symbols-outlined text-primary text-4xl">directions_run</span>
+                            <h1 class="text-[#111814] dark:text-white text-2xl font-bold">ChatGymPT</h1>
+                        </div>
+                        <h2 class="text-[#111814] dark:text-gray-200 text-3xl font-bold leading-tight tracking-tight">
+                            Start Your Running
+                        </h2>
+                        
+                    </div>
+
+                    <form id="loginForm" class="flex w-full flex-col gap-4">
+                        <label class="flex flex-col w-full">
+                            <p class="text-[#111814] dark:text-gray-200 text-base font-medium leading-normal pb-2">아이디</p>
+                            <div class="flex w-full flex-1 items-stretch rounded-lg">
+                                <div
+                                    class="text-gray-500 dark:text-gray-400 flex border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 items-center justify-center pl-[15px] rounded-l-lg border-r-0"
+                                >
+                                    <span class="material-symbols-outlined">person</span>
+                                </div>
+                                <input
+                                    id="username"
+                                    class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#111814] dark:text-gray-200 focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:border-primary h-14 placeholder:text-gray-400 dark:placeholder:text-gray-500 p-[15px] text-base font-normal leading-normal rounded-l-none border-l-0"
+                                    placeholder="Enter your ID or Email"
+                                    type="text"
+                                    value=""
+                                    autocomplete="username"
+                                    required
+                                />
+                            </div>
+                        </label>
+
+                        <label class="flex flex-col w-full">
+                            <p class="text-[#111814] dark:text-gray-200 text-base font-medium leading-normal pb-2">비밀번호</p>
+                            <div class="flex w-full flex-1 items-stretch rounded-lg">
+                                <div
+                                    class="text-gray-500 dark:text-gray-400 flex border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 items-center justify-center pl-[15px] rounded-l-lg border-r-0"
+                                >
+                                    <span class="material-symbols-outlined">lock</span>
+                                </div>
+                                <input
+                                    id="password"
+                                    class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg text-[#111814] dark:text-gray-200 focus:outline-0 focus:ring-2 focus:ring-primary/50 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 focus:border-primary h-14 placeholder:text-gray-400 dark:placeholder:text-gray-500 p-[15px] rounded-r-none border-r-0 pr-2 text-base font-normal leading-normal"
+                                    placeholder="Enter your password"
+                                    type="password"
+                                    value=""
+                                    autocomplete="current-password"
+                                    required
+                                />
+                                <button
+                                    aria-label="Toggle password visibility"
+                                    class="text-gray-500 dark:text-gray-400 flex border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 items-center justify-center pr-[15px] rounded-r-lg border-l-0"
+                                    type="button"
+                                    id="togglePw"
+                                >
+                                    <span class="material-symbols-outlined" id="togglePwIcon">visibility</span>
+                                </button>
+                            </div>
+                        </label>
+
+                        <button
+                            class="flex w-full mt-2 min-w-[84px] cursor-pointer items-center justify-center overflow-hidden rounded-lg h-12 px-5 bg-primary text-[#111814] text-base font-bold leading-normal tracking-[0.015em] hover:bg-opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary focus:ring-offset-background-light dark:focus:ring-offset-background-dark transition-colors"
+                            type="submit"
+                        >
+                            <span class="truncate">로그인</span>
+                        </button>
+
+                        <p id="errorBox" class="hidden text-red-600 dark:text-red-400 text-sm"></p>
+                    </form>
+
+                    <p class="text-gray-600 dark:text-gray-400 text-center text-sm pt-4">
+                        계정이 없으신가요? 
+                        <a class="font-bold text-primary hover:underline" href="/register">회원가입</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+     <script>
+        const form = document.getElementById("loginForm");
+        const usernameEl = document.getElementById("username");
+        const passwordEl = document.getElementById("password");
+        const errorBox = document.getElementById("errorBox");
+        const togglePw = document.getElementById("togglePw");
+        const togglePwIcon = document.getElementById("togglePwIcon");
+
+        togglePw?.addEventListener("click", () => {
+            if (passwordEl.type === "password") {
+                passwordEl.type = "text";
+                togglePwIcon.textContent = "visibility_off";
+            } else {
+                passwordEl.type = "password";
+                togglePwIcon.textContent = "visibility";
+            }
+        });
+
+         form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            errorBox.classList.add("hidden");
+            errorBox.textContent = "";
+            const payload = {
+                username: usernameEl.value.trim(),
+                password: passwordEl.value,
+            };
+            try {
+                 // 현재 오리진을 기준으로 절대 경로 구성하여 경로 문제를 방지
+                 const baseUrl = window.location.origin;
+                 const url = `${baseUrl}/api/login`;
+                 console.debug("[login] POST", url, payload);
+                 const res = await fetch(url, { 
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include", // 세션 쿠키를 포함하여 전송
+                    body: JSON.stringify(payload),
+                });
+                 const text = await res.text();
+                 let data;
+                 try { data = JSON.parse(text); } catch { data = { success: false, message: "Invalid JSON", raw: text }; }
+                 console.debug("[login] status", res.status, "data", data);
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || "Login failed");
+                }
+                
+                // 로그인 성공 후 처리
+                 // 로그인 성공 시 항상 대시보드로 이동
+                 window.location.href = "/dashboard";
+
+            } catch (err) {
+                 console.error("[login] error", err);
+                errorBox.textContent = err.message || "로그인 중 오류가 발생했습니다.";
+                errorBox.classList.remove("hidden");
+            }
+        });
+    </script>
+</body>
+</html>

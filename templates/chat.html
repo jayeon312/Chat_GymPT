@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChatGymPT - AI Running Coach</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#6B8A5A",
+                        "background-light": "#F8F8F5",
+                        "background-dark": "#1F231D",
+                    },
+                    fontFamily: {
+                        display: ["Noto Sans KR", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.75rem",
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        /* 배경 이미지 설정 */
+        body {
+            background-image: url('/static/img/chat-bg.jpg'); /* 프로젝트 루트 기준 정적 경로 */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        /* 커스텀 스크롤바 스타일 */
+        .chat-container::-webkit-scrollbar { width: 6px; }
+        .chat-container::-webkit-scrollbar-track { background: transparent; }
+        .chat-container::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,0.2); border-radius: 10px; }
+        .dark .chat-container::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-gray-800 dark:text-gray-200 antialiased">
+    <div class="relative min-h-screen w-full flex items-center justify-center p-4 backdrop-blur-sm bg-black/10 dark:bg-black/30">
+        <div class="w-full max-w-2xl h-[80vh] flex flex-col bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-lg shadow-2xl rounded-none border border-white/20 dark:border-white/10">
+            <header class="p-4 border-b border-gray-200/50 dark:border-gray-700/50">
+                <div class="flex justify-between items-center">
+                    <h1 class="text-xl font-bold text-gray-900 dark:text-gray-100">ChatGymPT</h1>
+                    <div class="text-sm space-x-4">
+                        <a class="text-primary hover:underline" href="/dashboard">대시보드</a>
+                        <span class="text-gray-400 dark:text-gray-600">|</span>
+                        <a class="text-primary hover:underline" href="/logout">로그아웃</a>
+                    </div>
+                </div>
+            </header>
+
+            <main id="chat" class="flex-1 overflow-y-auto p-6 space-y-6 chat-container">
+                <div class="flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white flex-shrink-0">
+                        <span class="material-icons text-lg">psychology</span>
+                    </div>
+                    <div class="bg-white dark:bg-gray-800/50 p-4 rounded-none max-w-md shadow-sm">
+                        <p class="font-bold text-primary text-sm mb-1">ChatGymPT</p>
+                        <p class="text-gray-700 dark:text-gray-300">{{ username }}님, 안녕하세요! 시작하려면 메시지를 입력하거나 '시작하기'라고 보내보세요.</p>
+                    </div>
+                </div>
+                </main>
+
+            <footer class="p-4 border-t border-gray-200/50 dark:border-gray-700/50">
+                <form id="chatForm" class="flex items-center gap-3">
+                    <input id="msg" class="flex-1 w-full px-4 py-2 bg-white/70 dark:bg-gray-900/50 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary/50 focus:border-primary transition duration-200 placeholder-gray-500 dark:placeholder-gray-400" placeholder="메시지를 입력하세요..." type="text" autocomplete="off" />
+                    <button id="sendBtn" class="bg-primary hover:bg-opacity-90 text-white font-bold py-2 px-4 rounded-lg flex items-center gap-2 transition duration-200" type="submit">
+                        <span>전송</span>
+                        <span class="material-icons text-lg">send</span>
+                    </button>
+                </form>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        const chat = document.getElementById('chat');
+        const form = document.getElementById('chatForm');
+        const input = document.getElementById('msg');
+        const sendBtn = document.getElementById('sendBtn');
+        const sendBtnText = sendBtn.querySelector('span:first-child');
+        const sendBtnIcon = sendBtn.querySelector('span:last-child');
+
+        // 사용자 메시지(파란색 말풍선)를 채팅창에 추가
+        function appendUser(msg) {
+            const row = document.createElement('div');
+            row.className = 'flex items-start gap-3 justify-end';
+            row.innerHTML = `
+                <div class="bg-primary/90 p-4 rounded-none max-w-md shadow-sm">
+                    <p class="text-white"></p>
+                </div>
+                <div class="w-8 h-8 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center text-gray-600 dark:text-gray-300 flex-shrink-0">
+                    <span class="material-icons text-lg">person</span>
+                </div>`;
+            row.querySelector('p').textContent = msg; // XSS 방지를 위해 textContent 사용
+            chat.appendChild(row);
+            chat.scrollTop = chat.scrollHeight; // 스크롤을 맨 아래로
+        }
+
+        // AI 메시지(흰색/회색 말풍선)를 채팅창에 추가
+        function appendAssistant(msg, isError = false) {
+            const row = document.createElement('div');
+            row.className = 'flex items-start gap-3';
+            row.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white flex-shrink-0">
+                    <span class="material-icons text-lg">psychology</span>
+                </div>
+                <div class="bg-white dark:bg-gray-800/50 p-4 rounded-none max-w-md shadow-sm">
+                    <p class="font-bold text-primary text-sm mb-1">${isError ? 'Error' : 'ChatGymPT'}</p>
+                    <div class="text-gray-700 dark:text-gray-300 whitespace-pre-wrap"></div>
+                </div>`;
+            
+            const contentDiv = row.querySelector('div.text-gray-700');
+            contentDiv.textContent = msg; // XSS 방지를 위해 textContent 사용
+            if (isError) {
+                contentDiv.classList.add('text-red-600', 'dark:text-red-400'); // 오류 메시지 스타일
+            }
+            
+            chat.appendChild(row);
+            chat.scrollTop = chat.scrollHeight; // 스크롤을 맨 아래로
+        }
+
+        // 폼 제출 이벤트 리스너
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); // 기본 폼 제출(새로고침) 방지
+            const message = input.value.trim();
+            if (!message) return; // 빈 메시지 전송 안 함
+
+            appendUser(message); // 사용자 메시지 먼저 표시
+            input.value = ''; // 입력창 비우기
+
+            // 전송 버튼 비활성화 (로딩 표시)
+            input.disabled = true;
+            sendBtn.disabled = true;
+            sendBtnText.textContent = '전송 중...';
+            sendBtnIcon.textContent = 'hourglass_empty'; // 아이콘 변경
+
+            try {
+                // 백엔드 /api/chat으로 메시지 전송
+                const res = await fetch('/api/chat', {
+                    method: 'POST',
+                    credentials: 'include', // 세션 쿠키 전송
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message }),
+                });
+                
+                const data = await res.json();
+                
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || '요청 실패');
+                }
+                
+                // AI 응답 성공 시
+                appendAssistant(data.reply || '응답이 비어 있습니다.');
+            
+            } catch (err) {
+                // 오류 발생 시
+                console.error('Chat Error:', err);
+                appendAssistant('오류: ' + (err.message || '알 수 없는 오류'), true);
+            
+            } finally {
+                // 성공/실패 여부와 관계없이 입력창과 버튼 활성화
+                input.disabled = false;
+                sendBtn.disabled = false;
+                sendBtnText.textContent = '전송';
+                sendBtnIcon.textContent = 'send';
+                input.focus(); // 다시 입력창에 포커스
+            }
+        });
+    </script>
+</body>
+</html>

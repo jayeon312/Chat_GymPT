@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Runner's Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
+    <style type="text/tailwindcss">
+        body { font-family: 'Inter', 'Noto Sans KR', sans-serif; }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#10B981",
+                        "primary-dark": "#059669",
+                        secondary: "#3B82F6",
+                        "secondary-dark": "#2563EB",
+                        "background-light": "#F3F4F6",
+                        "background-dark": "#111827",
+                        "card-light": "#FFFFFF",
+                        "card-dark": "#1F2937",
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "Noto Sans KR", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                        lg: "0.75rem",
+                        xl: "1rem",
+                    },
+                    boxShadow: {
+                        'lg-glow': '0 10px 15px -3px rgba(16, 185, 129, 0.2), 0 4px 6px -4px rgba(16, 185, 129, 0.2)',
+                        'lg-glow-secondary': '0 10px 15px -3px rgba(59, 130, 246, 0.2), 0 4px 6px -4px rgba(59, 130, 246, 0.2)'
+                    }
+                },
+            },
+        };
+    </script>
+</head>
+<body class="font-sans text-gray-800 dark:text-gray-200 transition-colors duration-300">
+    <div class="relative min-h-screen flex items-center justify-center p-4 bg-background-light dark:bg-background-dark">
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center filter saturate-100 opacity-80 dark:opacity-50"></div>
+        <div class="absolute inset-0 bg-black/40 dark:bg-black/60"></div>
+        <div class="w-full max-w-4xl mx-auto z-10">
+            <header class="flex justify-between items-center mb-8">
+                <h1 class="text-3xl md:text-4xl font-bold text-white">
+                    {{ username }}님, 환영합니다!
+                </h1>
+                <div class="flex items-center space-x-4 text-sm">
+                    <a class="text-gray-200 hover:text-white transition-colors font-medium" href="/profile">
+                        프로필 수정
+                    </a>
+                    <span class="text-gray-400">|</span>
+                    <a class="text-gray-200 hover:text-white transition-colors font-medium" href="/logout">
+                        로그아웃
+                    </a>
+                </div>
+            </header>
+
+            <main>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <a href="/chat" class="group bg-[#3498db] text-white font-bold text-lg py-4 px-6 flex items-center justify-center space-x-3 shadow-md hover:shadow-lg-glow-secondary transition-all duration-300 transform hover:-translate-y-0.5 rounded-lg">
+                        <span class="material-symbols-outlined transition-transform duration-300 group-hover:scale-110">smart_toy</span>
+                        <span>ChatGymPT</span>
+                    </a>
+                    <button id="btnAddRun" class="group bg-[#4CAF50] text-white font-bold text-lg py-4 px-6 flex items-center justify-center space-x-3 shadow-md hover:shadow-lg-glow transition-all duration-300 transform hover:-translate-y-0.5 rounded-lg">
+                        <span>오늘 러닝 완료!</span>
+                        <span class="material-symbols-outlined transition-transform duration-300 group-hover:scale-110">check_circle</span>
+                    </button>
+                </div>
+
+                <p id="todayStatus" class="font-medium mb-10 text-center md:text-left text-emerald-200"></p>
+
+                <!-- 변경된 섹션: 막대 그래프 -> 캘린더 스탬프 -->
+                <section class="bg-white/70 dark:bg-card-dark/70 backdrop-blur-md p-6 rounded-xl shadow-md border border-gray-100 dark:border-gray-800">
+                    <h2 class="text-2xl font-bold mb-6 text-[#2C5234] dark:text-white">최근 7일 운동 캘린더</h2>
+                    <div class="flex justify-end mb-4">
+                        <div class="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                            <div class="w-4 h-4 bg-cyan-300 dark:bg-cyan-400 rounded-sm"></div>
+                            <span>러닝 기록 스탬프</span>
+                        </div>
+                    </div>
+
+                    <div id="calendarGrid" class="grid grid-cols-7 gap-3">
+                        <!-- JS로 렌더링 -->
+                    </div>
+                    <p class="mt-4 text-sm text-gray-600 dark:text-gray-400">스탬프: ● = 1회, 숫자 = 복수 횟수</p>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        async function loadDashboard() {
+            try {
+                const res = await fetch('/api/dashboard', { credentials: 'include' });
+                if (!res.ok) throw new Error('데이터 로드 실패');
+                const data = await res.json();
+                if (!data.success) throw new Error(data.message || '데이터 로드 실패');
+
+                const labels = data.weekly_workout_labels || data.labels || [];
+                const counts = data.weekly_workout_data || data.data || [];
+                const hasToday = data.has_today_log ?? data.today_has_log ?? false;
+
+                // Today status
+                const todayStatus = document.getElementById('todayStatus');
+                todayStatus.textContent = hasToday ? '오늘 러닝을 완료하셨습니다!' : '오늘 러닝 아직입니다. 버튼을 눌러 기록하세요.';
+
+                // 버튼 상태 업데이트
+                updateAddRunButton(hasToday);
+
+                // 캘린더 그리기
+                const grid = document.getElementById('calendarGrid');
+                grid.innerHTML = '';
+
+                // labels는 과거->현재 순으로 왔을 수 있으므로 그대로 사용 (서버에서 6일 전 -> 오늘 순서로 제공됨)
+                const todayStr = new Date().toISOString().slice(0,10);
+
+                labels.forEach((label, idx) => {
+                    const count = counts[idx] || 0;
+                    const dayBox = document.createElement('div');
+                    dayBox.className = 'relative flex flex-col items-center justify-center p-3 rounded-lg bg-white/60 dark:bg-card-dark/60 border border-gray-100 dark:border-gray-700 min-h-[80px]';
+                    // 날짜 텍스트
+                    const dateText = document.createElement('div');
+                    dateText.className = 'text-xs text-gray-500 dark:text-gray-400 mb-2';
+                    dateText.textContent = label.substring(5); // MM-DD
+
+                    // 스탬프 영역
+                    const stampWrap = document.createElement('div');
+                    stampWrap.className = 'flex items-center justify-center';
+
+                    if (count > 0) {
+                        if (count === 1) {
+                            const dot = document.createElement('div');
+                            dot.className = 'w-3.5 h-3.5 rounded-full bg-emerald-500 shadow-sm';
+                            stampWrap.appendChild(dot);
+                        } else {
+                            const badge = document.createElement('div');
+                            badge.className = 'px-2 py-1 bg-gradient-to-br from-emerald-400 to-emerald-600 text-white text-xs font-semibold rounded-full shadow';
+                            badge.textContent = String(count);
+                            stampWrap.appendChild(badge);
+                        }
+                    } else {
+                        const emptyDot = document.createElement('div');
+                        emptyDot.className = 'w-3.5 h-3.5 rounded-full bg-gray-200 dark:bg-gray-600';
+                        stampWrap.appendChild(emptyDot);
+                    }
+
+                    // 오늘 강조
+                    if (label === todayStr) {
+                        dayBox.classList.add('ring-2', 'ring-emerald-300', 'dark:ring-emerald-600');
+                    }
+
+                    dayBox.appendChild(dateText);
+                    dayBox.appendChild(stampWrap);
+
+                    // 접근성: 툴팁 텍스트
+                    dayBox.setAttribute('title', `${label} — 운동 횟수: ${count}`);
+
+                    grid.appendChild(dayBox);
+                });
+
+            } catch (e) {
+                console.error('대시보드 로드 중 오류:', e);
+                alert('대시보드 데이터를 불러오는 데 실패했습니다: ' + (e.message || '알 수 없는 오류'));
+            }
+        }
+
+        function updateAddRunButton(hasTodayLog) {
+            const btnAddRun = document.getElementById('btnAddRun');
+            if (hasTodayLog) {
+                btnAddRun.disabled = true;
+                btnAddRun.innerHTML = `<span>오늘 러닝 완료!</span> <span class="material-symbols-outlined">check_circle</span>`;
+                btnAddRun.classList.remove('bg-primary', 'hover:shadow-lg-glow', 'hover:-translate-y-0.5');
+                btnAddRun.classList.add('bg-gray-400', 'cursor-not-allowed', 'opacity-70');
+            } else {
+                btnAddRun.disabled = false;
+                btnAddRun.innerHTML = `<span>오늘 러닝 완료!</span> <span class="material-symbols-outlined">check_circle</span>`;
+                btnAddRun.classList.remove('bg-gray-400', 'cursor-not-allowed', 'opacity-70');
+                btnAddRun.classList.add('bg-primary', 'hover:shadow-lg-glow', 'hover:-translate-y-0.5');
+            }
+        }
+
+        document.getElementById('btnAddRun').addEventListener('click', async () => {
+            try {
+                const res = await fetch('/api/workout-log', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        recommended_routine: "오늘 러닝 완료 (수동 기록)",
+                        user_feedback: "대시보드에서 수동 기록됨"
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    throw new Error(data.message || '러닝 기록 실패');
+                }
+                alert('오늘 러닝이 기록되었습니다!');
+                await loadDashboard();
+            } catch (e) {
+                console.error('러닝 기록 중 오류:', e);
+                alert('러닝 기록 중 오류가 발생했습니다: ' + (e.message || '알 수 없는 오류'));
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>

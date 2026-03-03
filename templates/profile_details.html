@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>상세 프로필 - Chat GymPT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#347855", // Forest Green
+                        "background-light": "#F7F9F7", // Off-white with a hint of green
+                        "background-dark": "#12181B", // Very dark desaturated cyan
+                        "surface-light": "#FFFFFF",
+                        "surface-dark": "#1A2421",
+                        "text-light": "#1E293B",
+                        "text-dark": "#E2E8F0",
+                        "subtle-light": "#64748B",
+                        "subtle-dark": "#94A3B8",
+                        "border-light": "#CBD5E1",
+                        "border-dark": "#475569",
+                    },
+                    fontFamily: {
+                        display: ["Noto Sans KR", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                    },
+                    backgroundImage: {
+                        // Unsplash 이미지 주소를 직접 사용하거나, static 폴더의 이미지로 교체할 수 있습니다.
+                        // 예: 'forest-blur': "url('../static/img/profile-bg.jpg')",
+                        'forest-blur': "url('https://images.unsplash.com/photo-1448375240586-882707db888b?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA==')",
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* 오류 및 성공 메시지 스타일 */
+        .message-box {
+            display: none; /* 기본 숨김 */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            text-align: center;
+        }
+        .message-box.error {
+            background-color: #fee2e2; /* Red-100 */
+            color: #ef4444; /* Red-500 */
+            border: 1px solid #fca5a5; /* Red-300 */
+        }
+        .message-box.success {
+            background-color: #ecfdf5; /* Green-100 */
+            color: #10b981; /* Green-500 */
+            border: 1px solid #a7f3d0; /* Green-300 */
+        }
+    </style>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark selection:bg-primary selection:text-white">
+    <div class="relative min-h-screen overflow-hidden">
+        <div class="absolute inset-0 bg-forest-blur bg-cover bg-center opacity-10 dark:opacity-5 blur-sm scale-110"></div>
+        <div class="relative flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 lg:p-8">
+            <div class="w-full max-w-2xl mx-auto">
+                <header class="text-center mb-8">
+                    <h1 id="username" class="text-4xl font-bold text-text-light dark:text-text-dark mb-2">프로필</h1>
+                    <nav class="flex justify-center items-center gap-4 text-sm text-subtle-light dark:text-subtle-dark">
+                        <a class="hover:text-primary dark:hover:text-primary transition-colors" href="/dashboard">대시보드</a>
+                        <span class="text-gray-300 dark:text-gray-600">|</span>
+                        <a class="hover:text-primary dark:hover:text-primary transition-colors" href="/logout">로그아웃</a>
+                    </nav>
+                </header>
+
+                <main>
+                    <div id="message" class="message-box" style="display:none;"></div>
+
+                    <div class="bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-sm shadow-lg rounded-lg p-6 md:p-8 mb-6 border border-black/5 dark:border-white/5">
+                        <h2 class="text-2xl font-bold text-primary mb-4">현재 상태</h2>
+                        <div class="flex items-center gap-3 text-lg">
+                            <span class="material-icons-outlined text-primary">fitness_center</span>
+                            <p id="bmi-info" class="font-semibold">로딩 중...</p>
+                        </div>
+                        <button onclick="toggleProfileForm()" class="mt-6 bg-primary text-white font-medium py-2 px-5 rounded-lg hover:bg-opacity-90 transition-all duration-300 transform hover:scale-105 shadow-md">
+                            상세 프로필 수정
+                        </button>
+                    </div>
+
+                    <div id="profile-form" class="bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-sm shadow-lg rounded-lg p-6 md:p-8 border border-black/5 dark:border-white/5" style="display:none;">
+                        <h2 class="text-2xl font-bold text-primary mb-6">상세 정보 입력</h2>
+                        <form onsubmit="updateProfile(event)" class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-text-light dark:text-text-dark mb-2" for="skeletal_muscle_mass_input">골격근량 (kg):</label>
+                                <div class="relative">
+                                    <span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-subtle-light dark:text-subtle-dark pointer-events-none">muscle_up</span>
+                                    <input class="w-full pl-10 pr-4 py-2 bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                                           id="skeletal_muscle_mass_input" name="skeletal_muscle_mass" placeholder="골격근량을 입력하세요" type="number" step="0.1"/>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-text-light dark:text-text-dark mb-2" for="body_fat_mass_input">체지방률 (%):</label>
+                                <div class="relative">
+                                    <span class="material-icons-outlined absolute left-3 top-1/2 -translate-y-1/2 text-subtle-light dark:text-subtle-dark pointer-events-none">percent</span>
+                                    <input class="w-full pl-10 pr-4 py-2 bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                                           id="body_fat_mass_input" name="body_fat_mass" placeholder="체지방률을 입력하세요" type="number" step="0.1"/>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-text-light dark:text-text-dark mb-2" for="medical_conditions_input">지병 여부 (ChatGymPT가 참고합니다):</label>
+                                <div class="relative">
+                                    <span class="material-icons-outlined absolute left-3 top-4 text-subtle-light dark:text-subtle-dark pointer-events-none">edit_note</span>
+                                    <textarea class="w-full pl-10 pr-4 py-2 bg-background-light dark:bg-background-dark border border-border-light dark:border-border-dark rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-colors"
+                                              id="medical_conditions_input" name="medical_conditions" placeholder="알레르기, 만성질환 등을 입력하세요" rows="4"></textarea>
+                                </div>
+                            </div>
+                            <div class="flex justify-end">
+                                <button class="bg-primary text-white font-bold py-3 px-6 rounded-lg hover:bg-opacity-90 transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center gap-2" type="submit">
+                                    <span class="material-icons-outlined">save</span>
+                                    저장하기
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let profileData = null;
+
+        // 프로필 데이터 로드
+        async function loadProfile() {
+            try {
+                const response = await fetch('/api/profile-details', {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    profileData = data;
+                    document.getElementById('username').textContent = `${data.username}님의 프로필`;
+                    
+                    // BMI 정보 업데이트
+                    const bmiInfoElement = document.getElementById('bmi-info');
+                    if (data.bmi_level && data.bmi) {
+                        bmiInfoElement.innerHTML = `<span class="font-semibold">${data.bmi_level} (BMI: ${data.bmi.toFixed(1)})</span>`;
+                    } else {
+                        bmiInfoElement.textContent = 'BMI 정보를 로드할 수 없습니다. 키와 체중을 입력해주세요.';
+                    }
+                    
+                    // 기존 값 채우기
+                    document.getElementById('skeletal_muscle_mass_input').value = data.skeletal_muscle_mass ?? '';
+                    document.getElementById('body_fat_mass_input').value = data.body_fat_mass ?? '';
+                    document.getElementById('medical_conditions_input').value = data.medical_conditions ?? '';
+                    
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                console.error("Error loading profile:", error);
+                showMessage('프로필 로드 중 오류가 발생했습니다.', 'error');
+            }
+        }
+
+        // 상세 프로필 수정 폼 토글
+        function toggleProfileForm() {
+            const form = document.getElementById('profile-form');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        // 프로필 업데이트
+        async function updateProfile(event) {
+            event.preventDefault();
+            
+            const data = {
+                skeletal_muscle_mass: parseFloat(document.getElementById('skeletal_muscle_mass_input').value) || null,
+                body_fat_mass: parseFloat(document.getElementById('body_fat_mass_input').value) || null,
+                medical_conditions: document.getElementById('medical_conditions_input').value.trim() || null
+            };
+
+            try {
+                const response = await fetch('/api/profile-details', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showMessage(result.message, 'success');
+                    // 프로필 다시 로드하여 업데이트된 정보 반영
+                    setTimeout(() => {
+                        loadProfile();
+                        toggleProfileForm(); // 저장 후 폼 숨기기
+                    }, 1000); // 1초 후 로드 및 폼 숨김
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                console.error("Error updating profile:", error);
+                showMessage('프로필 업데이트 중 오류가 발생했습니다.', 'error');
+            }
+        }
+
+        // 메시지 표시 함수 (Tailwind CSS 스타일 적용)
+        function showMessage(message, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = message;
+            messageDiv.className = `message-box ${type}`; // Tailwind 클래스 추가
+            messageDiv.style.display = 'block';
+
+            // 잠시 후 메시지 숨기기 (선택 사항)
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000); // 5초 후 사라짐
+        }
+
+        // 페이지 로드 시 프로필 데이터 가져오기
+        document.addEventListener('DOMContentLoaded', loadProfile);
+    </script>
+</body>
+</html>
